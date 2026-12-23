@@ -14,6 +14,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+
 @Service
 public class AuthService {
 
@@ -35,16 +37,23 @@ public class AuthService {
     }
 
     public User registerUser(RegisterRequest request) {
+        // Registration is public, so it must never hand out the ADMIN role.
+        if (request.getRole() == User.Role.ADMIN) {
+            throw new BadRequestException("Role must be ATTENDEE or ORGANIZER");
+        }
         if (Boolean.TRUE.equals(userRepository.existsByEmail(request.getEmail()))) {
             throw new BadRequestException("Email already registered");
         }
 
+        LocalDateTime now = LocalDateTime.now();
         User user = User.builder()
                 .email(request.getEmail())
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .role(request.getRole())
+                .createdAt(now)
+                .updatedAt(now)
                 .build();
 
         return userRepository.save(user);
