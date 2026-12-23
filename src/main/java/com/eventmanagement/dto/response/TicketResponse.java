@@ -10,4 +10,5 @@ public class TicketResponse {
     private String ticketCode;
     private String status;
     private Long ticketTypeId;
+    private String ticketTypeName;
 }

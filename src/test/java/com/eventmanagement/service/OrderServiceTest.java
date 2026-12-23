@@ -14,6 +14,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,7 +42,11 @@ class OrderServiceTest {
     private TicketType ticketType(int available, String price) {
         return TicketType.builder()
                 .id(1L)
-                .event(Event.builder().id(10L).build())
+                .event(Event.builder()
+                        .id(10L)
+                        .status(Event.EventStatus.PUBLISHED)
+                        .startDate(LocalDateTime.now().plusDays(1))
+                        .build())
                 .name("General")
                 .price(new BigDecimal(price))
                 .quantity(100)

@@ -15,6 +15,8 @@ type Event {
     venueName: String
     startDate: String!
     endDate: String!
+    "Zone of the start and end, such as America/New_York."
+    timeZone: String!
     status: EventStatus!
     category: String
     maxAttendees: Int

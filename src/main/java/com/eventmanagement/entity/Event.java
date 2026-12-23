@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +22,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,6 +69,11 @@ public class Event {
     @Column(name = "end_date", nullable = false)
     private LocalDateTime endDate;
 
+    /** Zone of the venue, such as America/New_York. The start and end are local times in this zone. */
+    @Builder.Default
+    @Column(name = "time_zone", nullable = false)
+    private String timeZone = "UTC";
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EventStatus status = EventStatus.DRAFT;
@@ -83,6 +90,11 @@ public class Event {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id") // Otherwise PostgreSQL moves a ticket type to the end each time one is sold.
     @JsonIgnore
     private List<TicketType> ticketTypes = new ArrayList<>();
+
+    public boolean hasStarted() {
+        return !startDate.isAfter(LocalDateTime.now(ZoneId.of(timeZone)));
+    }
 }

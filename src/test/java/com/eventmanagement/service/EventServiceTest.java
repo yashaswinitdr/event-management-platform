@@ -8,6 +8,9 @@ import com.eventmanagement.entity.User;
 import com.eventmanagement.exception.AccessDeniedException;
 import com.eventmanagement.exception.ResourceNotFoundException;
 import com.eventmanagement.repository.EventRepository;
+import com.eventmanagement.repository.OrderRepository;
+import com.eventmanagement.repository.TicketRepository;
+import com.eventmanagement.repository.TicketTypeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +35,8 @@ class EventServiceTest {
     @BeforeEach
     void setUp() {
         eventRepository = mock(EventRepository.class);
-        eventService = new EventService(eventRepository);
+        eventService = new EventService(eventRepository, mock(TicketTypeRepository.class),
+                mock(TicketRepository.class), mock(OrderRepository.class));
         when(eventRepository.save(any(Event.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
@@ -142,7 +146,7 @@ class EventServiceTest {
         assertThatThrownBy(() -> eventService.deleteEvent(7L, organizer(2L)))
                 .isInstanceOf(AccessDeniedException.class);
 
-        verify(eventRepository, never()).delete(any());
+        verify(eventRepository, never()).delete(any(Event.class));
     }
 
     @Test

@@ -59,8 +59,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             SecurityContextHolder.getContext().setAuthentication(authentication);
                         }
                     }
-                } catch (JwtException e) {
-                    // Malformed/expired/mis-signed token: leave the request unauthenticated
+                } catch (JwtException | IllegalArgumentException e) {
+                    // Malformed/expired/mis-signed/empty token: leave the request unauthenticated
                     // instead of letting the parser exception bubble up as a 500.
                 }
             }
