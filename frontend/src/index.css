@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-ink: #17184a;
+  --color-ink-soft: #51537c;
+  --color-line: #c9cce0;
+  --color-pink: #ff9ebb;
+  --color-marigold: #ffc845;
+  --color-mint: #8eddb5;
+  --color-sky: #93c5ff;
+  --color-lilac: #c9b6ff;
+  --color-tangerine: #ffa96b;
+  --color-plain: #d8dcea;
+  --color-danger: #b3123c;
+}
+
+@layer base {
+  body {
+    @apply bg-white text-ink;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Archivo can change its width: wide for titles, narrow for the big dates. */
+@utility type-wide {
+  font-stretch: 118%;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+@utility type-narrow {
+  font-stretch: 64%;
+  font-weight: 800;
+}
+
+/* A ticket is two pieces of paper. Each has a bite out of two corners, together they form the punched holes. */
+@utility paper-stub {
+  mask:
+    radial-gradient(circle 0.6rem at 100% 0, transparent 97%, black),
+    radial-gradient(circle 0.6rem at 100% 100%, transparent 97%, black);
+  mask-composite: intersect;
+}
+@utility paper-body {
+  mask:
+    radial-gradient(circle 0.6rem at 0 0, transparent 97%, black),
+    radial-gradient(circle 0.6rem at 0 100%, transparent 97%, black);
+  mask-composite: intersect;
+}

@@ -65,12 +65,24 @@ class AuthServiceTest {
         assertThat(saved.getEmail()).isEqualTo("new@example.com");
         assertThat(saved.getPasswordHash()).isEqualTo("hashed-password");
         assertThat(saved.getRole()).isEqualTo(User.Role.ATTENDEE);
+        assertThat(saved.getCreatedAt()).isNotNull();
     }
 
     @Test
     void registerUser_rejectsDuplicateEmail() {
         RegisterRequest request = registerRequest();
         when(userRepository.existsByEmail("new@example.com")).thenReturn(true);
+
+        assertThatThrownBy(() -> authService.registerUser(request))
+                .isInstanceOf(BadRequestException.class);
+
+        verify(userRepository, never()).save(any());
+    }
+
+    @Test
+    void registerUser_rejectsAdminRole() {
+        RegisterRequest request = registerRequest();
+        request.setRole(User.Role.ADMIN);
 
         assertThatThrownBy(() -> authService.registerUser(request))
                 .isInstanceOf(BadRequestException.class);

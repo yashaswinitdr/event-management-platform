@@ -5,3 +5,13 @@ target/
 *.iml
 .vscode/
 .DS_Store
+.env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+terraform.tfvars
+node_modules/
+dist/
+playwright-report/
+test-results/

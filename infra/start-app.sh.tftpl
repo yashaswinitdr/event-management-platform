@@ -1,0 +1,47 @@
+#!/bin/bash
+# Runs once, when the server is created.
+set -euo pipefail
+dnf install -y docker jq
+systemctl enable --now docker
+
+install -d -m 700 /etc/${service_name}
+# Created on the server, so the JWT secret is not in Terraform files or state.
+(umask 077 && echo "JWT_SECRET=$(openssl rand -hex 32)" > /etc/${service_name}/jwt.env)
+
+cat > /usr/local/bin/${service_name} <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+export HOME=/root
+aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin ${registry}
+docker pull ${image}
+DB_PASSWORD=$(aws secretsmanager get-secret-value --region ${region} --secret-id '${secret_arn}' \
+  --query SecretString --output text | jq -r .password)
+export DB_PASSWORD
+docker rm -f ${service_name} 2>/dev/null || true
+exec docker run --rm --name ${service_name} -p 80:8080 --memory 1200m \
+  --env-file /etc/${service_name}/jwt.env \
+  -e DB_PASSWORD -e DB_USERNAME='${db_username}' -e DB_URL='${db_url}' \
+  ${image}
+SCRIPT
+chmod 755 /usr/local/bin/${service_name}
+
+# Tries again every 20 seconds, so the app starts by itself as soon as you push the image.
+cat > /etc/systemd/system/${service_name}.service <<'UNIT'
+[Unit]
+Description=Event ticketing app
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/usr/local/bin/${service_name}
+ExecStop=/usr/bin/docker stop -t 40 ${service_name}
+Restart=always
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now ${service_name}
