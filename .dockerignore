@@ -1,0 +1,4 @@
+# Only pom.xml and src go into the image build. Keeps .env and its secrets out.
+*
+!pom.xml
+!src
